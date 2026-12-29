@@ -6,6 +6,8 @@
  *
  * Browser:  <script src="fps-meter.js"></script>  then  const stop = FpsMeter.mount();
  * Node:     const { createSampler } = require('./fps-meter.js');
+ *
+ * MIT License, Copyright (c) 2026 MrChartist. https://github.com/MrChartist/FPS-Meter
  */
 (function (root, make) {
   const api = make();

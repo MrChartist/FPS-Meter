@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 236" width="760" height="236" role="img" aria-label="Two strips of twelve frames in 200 milliseconds. Even: every frame 16.7 ms. Uneven: most are 8.3 ms, one is 50 and one 66.7. Both average 60 frames a second." font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif">
+<rect x=".5" y=".5" width="759" height="235" rx="16" fill="#ffffff" stroke="#dfe4e0"/>
+<text x="24" y="34" font-size="16" font-weight="600" fill="#15201b">Even<tspan dx="12" font-size="14" font-weight="400" fill="#56635d">60 fps on average, slowest 5%: 16.7 ms. Looks smooth</tspan></text>
+<rect x="25.00" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<rect x="84.33" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<rect x="143.67" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<rect x="203.00" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<rect x="262.33" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<rect x="321.67" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<rect x="381.00" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<rect x="440.33" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<rect x="499.67" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<rect x="559.00" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<rect x="618.33" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<rect x="677.67" y="48" width="57.33" height="40" rx="5" fill="#117a5b"/>
+<text x="24" y="136" font-size="16" font-weight="600" fill="#15201b">Uneven<tspan dx="12" font-size="14" font-weight="400" fill="#56635d">60 fps on average, slowest 5%: 66.7 ms. Looks like a stutter</tspan></text>
+<rect x="25.00" y="150" width="27.67" height="40" rx="5" fill="#117a5b"/>
+<rect x="54.67" y="150" width="27.67" height="40" rx="5" fill="#117a5b"/>
+<rect x="84.33" y="150" width="27.67" height="40" rx="5" fill="#117a5b"/>
+<rect x="114.00" y="150" width="27.67" height="40" rx="5" fill="#117a5b"/>
+<rect x="143.67" y="150" width="176.00" height="40" rx="5" fill="#c5383f"/>
+<text x="231.67" y="175" font-size="14" font-weight="600" text-anchor="middle" fill="#ffffff">50 ms</text>
+<rect x="321.67" y="150" width="27.67" height="40" rx="5" fill="#117a5b"/>
+<rect x="351.33" y="150" width="27.67" height="40" rx="5" fill="#117a5b"/>
+<rect x="381.00" y="150" width="27.67" height="40" rx="5" fill="#117a5b"/>
+<rect x="410.67" y="150" width="235.33" height="40" rx="5" fill="#c5383f"/>
+<text x="528.33" y="175" font-size="14" font-weight="600" text-anchor="middle" fill="#ffffff">66.7 ms</text>
+<rect x="648.00" y="150" width="27.67" height="40" rx="5" fill="#117a5b"/>
+<rect x="677.67" y="150" width="27.67" height="40" rx="5" fill="#117a5b"/>
+<rect x="707.33" y="150" width="27.67" height="40" rx="5" fill="#117a5b"/>
+<text x="24" y="222" font-size="13" fill="#56635d">12 frames in 200 ms. Each block is one frame, as wide as the time it stayed on the screen.</text></svg>

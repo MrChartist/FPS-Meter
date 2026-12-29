@@ -4,5 +4,6 @@
   "private": true,
   "description": "How many frames a second your browser really shows, with a moving test chart",
   "main": "fps-meter.js",
+  "license": "MIT",
   "scripts": { "test": "node --test" }
 }
