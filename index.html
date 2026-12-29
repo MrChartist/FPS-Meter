@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FPS meter</title>
+<meta name="claude:search" content="A tool that measures how many frames a second your browser really shows on this screen: a large live number, a 30 second graph, frame time, slowest frames and stalls. A moving test chart of made-up candles can be set to still, light, medium or heavy. Also called an FPS test, frame rate counter or refresh rate check.">
+<meta name="description" content="How many frames a second your browser really shows on this screen.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23117a5b'/%3E%3Cpath d='M6 19h5l3-9 4 13 3-7h5' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root { color-scheme: light dark; --page:#f5f6f4; --card:#fff; --ink:#15201b; --soft:#56635d; --line:#dfe4e0; --main:#117a5b; --on-main:#fff; --up:#138a5e; --down:#c5383f; --warn:#8f5a00; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --page:#0f1412; --card:#171e1b; --ink:#eef3f0; --soft:#a3b1aa; --line:#2a342f; --main:#4fc79c; --on-main:#08251b; --up:#3fbf8d; --down:#f0757b; --warn:#e5b45c; } }
+  :root[data-theme=dark] { color-scheme:dark; --page:#0f1412; --card:#171e1b; --ink:#eef3f0; --soft:#a3b1aa; --line:#2a342f; --main:#4fc79c; --on-main:#08251b; --up:#3fbf8d; --down:#f0757b; --warn:#e5b45c; }
+  :root[data-theme=light] { color-scheme:light; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--page); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:960px; margin:0 auto; padding:32px 20px 48px; display:grid; gap:16px; }
+  h1 { margin:0; font-size:20px; font-weight:600; }
+  header p, .note { margin:4px 0 0; color:var(--soft); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:20px; }
+  .top { display:grid; grid-template-columns:minmax(220px,auto) 1fr; gap:24px; align-items:center; }
+  .now { font-size:88px; line-height:1; font-weight:600; letter-spacing:-.03em; font-variant-numeric:tabular-nums; }
+  .now small { font-size:16px; font-weight:400; letter-spacing:0; color:var(--soft); margin-left:8px; }
+  .word { margin:12px 0 0; min-height:48px; max-width:30ch; }
+  .plot { width:100%; height:132px; display:block; }
+  dl { margin:0; display:grid; grid-template-columns:repeat(4,1fr); }
+  dl div { padding:0 16px; border-left:1px solid var(--line); }
+  dl div:first-child { padding-left:0; border-left:0; }
+  dt { color:var(--soft); font-size:14px; }
+  dd { margin:2px 0 0; font-size:22px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .row { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  h2 { margin:0; font-size:16px; font-weight:600; }
+  .keys { display:inline-flex; gap:4px; padding:4px; border:1px solid var(--line); border-radius:14px; }
+  button { font:inherit; font-size:14px; min-height:40px; padding:0 14px; border:0; border-radius:10px; background:transparent; color:var(--ink); cursor:pointer; }
+  button:hover { background:color-mix(in srgb,var(--main) 12%,transparent); }
+  button:active { transform:scale(.98); }
+  button[aria-pressed="true"] { background:var(--main); color:var(--on-main); font-weight:600; }
+  button:focus-visible { outline:2px solid var(--main); outline-offset:2px; }
+  #test { width:100%; height:300px; display:block; border-radius:12px; }
+  @media (max-width:640px) {
+    main { padding:20px 14px 32px; } .card { padding:16px; } .top { grid-template-columns:1fr; gap:12px; } .now { font-size:72px; } .word { min-height:0; } .plot { height:96px; }
+    dl { grid-template-columns:1fr 1fr; gap:16px 0; } dl div:nth-child(odd) { padding-left:0; border-left:0; }
+    .keys { width:100%; } .keys button { flex:1; padding:0 6px; } #test { height:240px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>FPS meter</h1>
+    <p>How many frames a second this browser really shows on this screen.</p>
+  </header>
+
+  <section class="card top" aria-label="Now">
+    <div>
+      <div class="now"><span id="fps">--</span><small>frames a second</small></div>
+      <p class="word" id="word" role="status">Measuring</p>
+    </div>
+    <canvas class="plot" id="plot" role="img" aria-label="Frames a second over the last 30 seconds"></canvas>
+  </section>
+
+  <section class="card" aria-label="Details">
+    <dl>
+      <div><dt>One frame</dt><dd id="ms">--</dd></div>
+      <div><dt>Slowest 5%</dt><dd id="p95">--</dd></div>
+      <div><dt>Highest so far</dt><dd id="best">--</dd></div>
+      <div><dt>Stalls</dt><dd id="stalls">0</dd></div>
+    </dl>
+  </section>
+
+  <section class="card" aria-label="Test chart">
+    <div class="row">
+      <h2>Moving test chart</h2>
+      <div class="keys" role="group" aria-label="How much to draw">
+        <button type="button" data-load="0" aria-pressed="false">Still</button>
+        <button type="button" data-load="1" aria-pressed="true">Light</button>
+        <button type="button" data-load="6" aria-pressed="false">Medium</button>
+        <button type="button" data-load="30" aria-pressed="false">Heavy</button>
+      </div>
+    </div>
+    <canvas id="test" role="img" aria-label="Made-up candles that move from right to left"></canvas>
+    <p class="note">The candles are made up. Heavy draws 30 times as much as Light: if the number stays the same there, this computer has room to spare.</p>
+  </section>
+
+  <p class="note">The number cannot go above the screen's own rate: a 60 Hz screen stops at 60. For 120 or 144, the screen must have that rate and it must be switched on in the system's display settings.</p>
+</main>
+
+<script src="fps-meter.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const RATES = [30, 60, 75, 90, 120, 144, 165, 180, 240, 360];
+  const colour = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  let ink = {};
+  const readColours = () => { for (const k of ['line', 'soft', 'main', 'up', 'down', 'warn']) ink[k] = colour('--' + k); };
+  readColours(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColours);
+  new MutationObserver(readColours).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  /** A canvas at the screen's own sharpness; the size is read only when it changes. */
+  const fit = canvas => {
+    const ctx = canvas.getContext('2d'), size = { ctx, w: 0, h: 0 };
+    new ResizeObserver(([e]) => {
+      const r = devicePixelRatio || 1; size.w = e.contentRect.width; size.h = e.contentRect.height;
+      canvas.width = Math.round(size.w * r); canvas.height = Math.round(size.h * r); ctx.setTransform(r, 0, 0, r, 0, 0);
+    }).observe(canvas);
+    return size;
+  };
+
+  // The last 30 seconds.
+  const plot = fit($('plot')), past = [], KEEP = 120;
+  const drawPast = () => {
+    const { ctx, w, h } = plot; if (!w) return;
+    const top = Math.max(60, ...past), max = (RATES.find(r => r >= top * .97) || top) * 1.12, y = v => h - 4 - v / max * (h - 12);
+    ctx.clearRect(0, 0, w, h); ctx.font = '12px system-ui, sans-serif'; ctx.textBaseline = 'middle'; ctx.lineWidth = 1;
+    for (const r of [60, 120, 144, 240].filter((r, i, a) => r < max && !(r === 144 && max > 200))) {
+      ctx.strokeStyle = ink.line; ctx.beginPath(); ctx.moveTo(32, Math.round(y(r)) + .5); ctx.lineTo(w, Math.round(y(r)) + .5); ctx.stroke();
+      ctx.fillStyle = ink.soft; ctx.fillText(r, 0, y(r));
+    }
+    ctx.strokeStyle = ink.main; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath();
+    past.forEach((v, i) => ctx.lineTo(32 + (i + KEEP - past.length) / (KEEP - 1) * (w - 34), y(v))); ctx.stroke();
+  };
+
+  // The words follow the figures: they are never better than what was measured.
+  let best = 0, steady = 0;
+  const say = s => {
+    const near = RATES.find(r => Math.abs(best - r) <= r * .04);
+    if (steady < 4) return 'Measuring';
+    if (s.p95Ms > s.frameMs * 1.8) return 'It stutters: some frames take much longer than the others.';
+    if (s.fps < best * .9) return `Below the ${Math.round(best)} this page reached before.`;
+    return near ? `Smooth. It looks like a ${near} Hz screen, and every frame is used.` : 'Smooth, with even frames.';
+  };
+  FpsMeter.watch(s => {
+    if (s.fps <= 0) { steady = 0; return; }
+    steady++;
+    // The first second is the page starting up.
+    if (steady >= 4 && s.fps > best) best = s.fps;
+    past.push(s.fps); if (past.length > KEEP) past.shift();
+    $('fps').textContent = Math.round(s.fps); $('ms').textContent = s.frameMs.toFixed(1) + ' ms'; $('p95').textContent = s.p95Ms.toFixed(1) + ' ms';
+    $('best').textContent = best ? Math.round(best) : '--'; $('stalls').textContent = s.stalls;
+    const w = say(s); if ($('word').textContent !== w) $('word').textContent = w;
+    drawPast();
+  });
+
+  // Made-up candles, always the same ones.
+  const N = 400, bars = []; let seed = 7, price = 100;
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  for (let i = 0; i < N; i++) { const o = price; price += (rnd() - .5) * 14 - (price - 100) * .06; bars.push({ o, c: price, h: Math.max(o, price) + rnd() * 4, l: Math.min(o, price) - rnd() * 4 }); }
+  const low = Math.min(...bars.map(b => b.l)), high = Math.max(...bars.map(b => b.h));
+  const test = fit($('test')); let load = 1, moved = 0, before = 0, drawn = '';
+  const STEP = 10;
+  const paint = shift => {
+    const { ctx, w, h } = test, first = Math.floor(shift / STEP), y = v => 6 + (high - v) / (high - low) * (h - 12);
+    for (let i = 0; i <= w / STEP + 1; i++) {
+      const b = bars[(first + i) % N], x = i * STEP - shift % STEP;
+      ctx.fillStyle = b.c >= b.o ? ink.up : ink.down;
+      ctx.fillRect(x + 3, y(b.h), 1, y(b.l) - y(b.h)); ctx.fillRect(x, Math.min(y(b.o), y(b.c)), 7, Math.max(1, Math.abs(y(b.o) - y(b.c))));
+    }
+    ctx.strokeStyle = ink.warn; ctx.lineWidth = 1.5; ctx.beginPath();
+    for (let i = -1; i <= w / STEP + 1; i++) { let sum = 0; for (let k = 0; k < 9; k++) sum += bars[(first + i - k + N * 2) % N].c; ctx.lineTo(i * STEP - shift % STEP + 3.5, y(sum / 9)); }
+    ctx.stroke();
+  };
+  const tick = t => {
+    const dt = Math.min(100, t - before); before = t;
+    if (load > 0 || drawn !== test.w + ink.main) {
+      drawn = test.w + ink.main;
+      moved += dt * .12; test.ctx.clearRect(0, 0, test.w, test.h);
+      for (let k = 0; k < Math.max(1, load); k++) paint(moved);
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  const keys = [...document.querySelectorAll('[data-load]')];
+  const press = key => { load = Number(key.dataset.load); for (const k of keys) k.setAttribute('aria-pressed', String(k === key)); };
+  for (const key of keys) key.addEventListener('click', () => press(key));
+  // Who asked the system for less motion gets the chart standing still until a key is pressed.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) press(keys[0]);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "name": "fps-meter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "How many frames a second your browser really shows, with a moving test chart",
+  "main": "fps-meter.js",
+  "scripts": { "test": "node --test" }
+}
